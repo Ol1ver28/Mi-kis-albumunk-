@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neked ❤️</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #fff1f2 0%, #fce7f3 50%, #ede9fe 100%);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --gallery-bg: rgba(255, 255, 255, 0.78);
+      --text: #3f2e3e;
+      --muted: #7e6b7c;
+      --accent: #db2777;
+      --accent-soft: #fce7f3;
+      --accent-text: #9d174d;
+      --border-thumb: #ffffff;
+      --btn-disabled-bg: #e5d5e3;
+      --btn-disabled-text: #9ca3af;
+      --env-bg: #fbcfe8;
+      --env-flap: #f472b6;
+      --shadow: rgba(131, 24, 67, 0.12);
+    }
+
+    body.dark {
+      --bg: linear-gradient(135deg, #1a1019 0%, #241326 50%, #191326 100%);
+      --card-bg: rgba(38, 26, 40, 0.92);
+      --gallery-bg: rgba(38, 26, 40, 0.78);
+      --text: #f5e6ef;
+      --muted: #c2a7bc;
+      --accent: #ec4899;
+      --accent-soft: #4c1d3d;
+      --accent-text: #fbcfe8;
+      --border-thumb: #2d1f30;
+      --btn-disabled-bg: #3b2a3e;
+      --btn-disabled-text: #7d6880;
+      --env-bg: #50213f;
+      --env-flap: #9d174d;
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: -8px;
+    }
+
+    .theme-toggle {
+      background: var(--card-bg);
+      color: var(--text);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px var(--shadow);
+      transition: transform 0.15s;
+    }
+    .theme-toggle:hover { transform: scale(1.04); }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 45px var(--shadow);
+      text-align: center;
+    }
+
+    /* Karácsonyi és évfordulós kártyák */
+    .christmas-card {
+      display: none;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px var(--shadow);
+      text-align: left;
+      border: 2px solid var(--accent-soft);
+      animation: fadeIn 0.45s ease;
+    }
+    .christmas-card.open { display: block; }
+    .christmas-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .yt-player {
+      margin-bottom: 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      background: #000;
+    }
+    .yt-player iframe {
+      width: 100%;
+      height: 80px;
+      border: none;
+      display: block;
+    }
+    .christmas-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      white-space: pre-line;
+      margin-bottom: 22px;
+      color: var(--text);
+    }
+    .christmas-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .christmas-btn:hover { opacity: 0.9; }
+
+    .date-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Boríték stílus */
+    .envelope-box {
+      background: var(--env-bg);
+      border-radius: 18px;
+      padding: 46px 20px;
+      margin-bottom: 18px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      border: 2px dashed var(--env-flap);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .envelope-box:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px var(--shadow);
+    }
+    .envelope-icon { font-size: 3.4rem; margin-bottom: 10px; display: block; }
+    .envelope-text { font-size: 1.05rem; font-weight: 700; color: var(--accent-text); }
+    .envelope-sub { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+
+    .memory-content { display: none; animation: fadeIn 0.45s ease; }
+    .memory-content.open { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Képek és videó egymás alatt */
+    .media-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .media-item {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      display: block;
+      background: #000;
+    }
+
+    .message {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      min-height: 48px;
+    }
+
+    .nav { display: flex; justify-content: space-between; gap: 12px; }
+    .nav button {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .nav button:disabled {
+      background: var(--btn-disabled-bg);
+      color: var(--btn-disabled-text);
+      cursor: not-allowed;
+    }
+    .nav button:hover:not(:disabled) { opacity: 0.9; }
+
+    /* Borítóképes emléklista */
+    .gallery-section {
+      background: var(--gallery-bg);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px var(--shadow);
+    }
+    .gallery-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+    }
+    .thumb-card {
+      background: var(--border-thumb);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+      text-align: center;
+      position: relative;
+    }
+    .thumb-card:hover { transform: translateY(-2px); }
+    .thumb-card.active { border-color: var(--accent); }
+    .thumb-card img { width: 100%; height: 85px; object-fit: cover; display: block; }
+    .thumb-video-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .thumb-christmas {
+      width: 100%;
+      height: 85px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      background: var(--accent-soft);
+    }
+    .thumb-card span {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Vasárnapi / évfordulós felugró üzenet */
+    .sunday-banner {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-bg);
+      color: var(--accent-text);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 18px;
+      box-shadow: 0 12px 30px var(--shadow);
+      z-index: 10000;
+      align-items: center;
+      gap: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      max-width: 90vw;
+      backdrop-filter: blur(10px);
+      animation: slideDown 0.4s ease;
+    }
+    .sunday-banner.show { display: flex; }
+    .sunday-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+    .sunday-close:hover { color: var(--accent); }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translate(-50%, -20px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Hulló szívecskék */
+    .heart-drop {
+      position: fixed;
+      top: -30px;
+      font-size: 1.5rem;
+      pointer-events: none;
+      z-index: 9999;
+      animation: fall linear forwards;
+    }
+    /* Konfetti */
+    .confetti-drop {
+      position: fixed;
+      top: -20px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sundayBanner" class="sunday-banner">
+    <span>Szuper, egy újabb héttel közelebb vagyunk ahhoz, hogy együtt töltsük a nyarunkat! ❤️</span>
+    <button id="sundayClose" class="sunday-close" aria-label="Bezárás">✕</button>
+  </div>
+
+  <div id="anniversaryBanner" class="sunday-banner">
+    <span>Boldog évfordulót, szerelmem! 🎶❤️</span>
+    <button id="anniversaryClose" class="sunday-close" aria-label="Bezárás">✕</button>
+  </div>
+
+  <div class="container">
+    <div class="top-bar">
+      <button id="themeToggle" class="theme-toggle">🌙 Éjszakai mód</button>
+    </div>
+
+    <!-- Karácsonyi kártya + Mariah Carey beágyazott YouTube lejátszó -->
+    <div id="christmasCard" class="christmas-card">
+      <div class="christmas-title">Boldog Karácsonyt, Szerelmem! 🎄❤️</div>
+      <div class="yt-player">
+        <iframe
+          src="https://www.youtube.com/embed/yXQViqx6GMY?rel=0"
+          title="Mariah Carey - All I Want for Christmas Is You"
+          allow="autoplay; encrypted-media"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div id="christmasText" class="christmas-text"></div>
+      <button id="continueFromChristmas" class="christmas-btn">Tovább a mai borítékhoz 💌</button>
+    </div>
+
+    <!-- Évfordulós kártya + Country Roads beágyazott YouTube lejátszó -->
+    <div id="anniversaryCard" class="christmas-card">
+      <div class="christmas-title">Boldog Évfordulót, Szerelmem! 🎶❤️</div>
+      <div class="yt-player">
+        <iframe
+          src="https://www.youtube.com/embed/1vrEljMfXYo?rel=0"
+          title="John Denver - Take Me Home, Country Roads"
+          allow="autoplay; encrypted-media"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div id="anniversaryText" class="christmas-text"></div>
+      <button id="continueFromAnniversary" class="christmas-btn">Tovább a mai borítékhoz 💌</button>
+    </div>
+
+    <!-- Napi boríték és emlék kártya -->
+    <div id="mainCard" class="card">
+      <div id="dateLabel" class="date-label"></div>
+
+      <div id="envelopeBox" class="envelope-box">
+        <span class="envelope-icon">💌</span>
+        <div class="envelope-text">Kattints ide, és nyisd ki a borítékot!</div>
+        <div class="envelope-sub">Egy kis üzenet vár rád mára ❤️</div>
+      </div>
+
+      <div id="memoryContent" class="memory-content">
+        <div id="mediaStack" class="media-stack"></div>
+        <p id="message" class="message"></p>
+      </div>
+
+      <div class="nav">
+        <button id="prevBtn">← Előző nap</button>
+        <button id="nextBtn">Következő nap →</button>
+      </div>
+    </div>
+
+    <div class="gallery-section">
+      <div class="gallery-title">Eddig megnyílt emlékek</div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // 1. KEZDŐ DÁTUM (December 26-tól indul)
+    const startDateStr = "2026-12-26";
+
+    // 2. HOSSZÚ KARÁCSONYI ÜZENET (December 26.)
+    const christmasMessage = `Szia Lici!
+
+Ezzel a levéllel – és ezzel az ajándékkal – szeretnék neked NAGYON BOLDOG KARÁCSONYT KÍVÁNNI! ❤️
+
+Nagyon sok dolog történt az elmúlt hónapokban, de én most az utolsó másfél–két hónapra szeretnék koncentrálni, mivel ekkor kötöttük újra össze az életünket – és mára azt gondolom, hogy ez volt életem egyik legjobb döntése. Tudom, hogy kevés idő volt, és voltak nehézségek, de én elképesztően jól éreztem magamat ebben az időszakban.
+
+Ha te nem vagy, sose megyek el a Rudasba, nem eszek jobbnál jobb kajákat (Oriental), nem jutok le Füredre, és a Városligetbe se tettem volna be a lábamat. Nagyon hálás vagyok mindenért, ami ebben az időszakban történt, mert minden nap egy élmény volt veled. És természetesen az előtte lévő években történt dolgokat sem szabad elfelejteni, ahol szintén szebbnél szebb, jobbnál jobb helyeken jártunk, és rengeteg élménnyel gazdagodtunk.
+
+Nagyon sajnálom az idei történéseket, de azt gondolom, hogy ez is kellett ahhoz, hogy ez a kapcsolat úgy tudjon tovább haladni, ahogy kell neki. Ne felejtsük el, hogy már majdnem 4 éve együtt vagyunk, és minden ellenére sose volt bennem ezzel kapcsolatban megbánás. Mindig elképesztő szeretettel és hálával gondolok és fogok is gondolni rád, mert egy csodálatos ember vagy, csodálatos barátnő, és – mint megbeszéltük – szépen lassan csodálatos feleség, utána pedig csodálatos anya. ❤️
+
+Azzal is tisztában vagyok, hogy nem ideális, hogy pont most megyünk Erasmusra, de ez a kellemetlen helyzet sem fog sose megállítani minket. Én személy szerint mindent meg fogok tenni azért, hogy a távolság ellenére is tökéletesen működjön minden – és pontosan ezért készítettem el ezt az ajándékot is!
+
+Az oldal minden nap egy újabb képet és egy hozzátartozó kis szöveget fog előhozni, hogy egy kicsit minden nap közelebb kerüljünk egymáshoz. Az idő előrehaladtával látni fogod, hogy nem csak képek vannak, hanem különböző plusz funkciók is, amiket még nem lövök le előre. Remélem nagyon fog tetszeni, végigkíséri majd a francia kis utadat, és mindig érezni fogod vele a közelségemet, még akkor is, ha több ezer kilométerre leszünk egymástól – mert attól még ne feledd, mindig ott leszek neked! 💕
+
+Tényleg nem lehetek elég hálás, hogy újra része vagy az életemnek. Ez alatt a másfél hónap alatt is újra rájöttem, mennyire fontos vagy számomra, mennyire jól tudok szórakozni veled bárhol és bármikor, és hogy mennyire be tudod aranyozni a szürke hétköznapokat. Így minden veled eltöltött nap egy csoda, még életünk legnehezebb napjain is. Soha többet nem akarlak elveszíteni, és szeretném, ha tudnád: bárki jöhet bármikor az életembe, a nyomodba SOHA senki se fog érni – még egy másik univerzumban sem –, mert egy elképesztően különleges ember vagy. Én vagyok az a szerencsés, akivel összehozott az élet, és ezt a szerencsét soha nem fogom kockára tenni, mert te vagy a mindenem, és mindig te leszel! 💖
+
+Elképesztően sok dolgot tudnék még mondani az elmúlt évekről és hónapokról, de remélem sikerült átadnom a legfontosabbakat: számomra te vagy a TÖKÉLETES PÁR. (Meg azért se húzom tovább, mert már valószínűleg alig kapsz levegőt a sírástól – de én így szeretlek, és sose változz meg, mert így vagy az igazi baby Lili!)
+
+Köszönöm, hogy vagy nekem! Áldott és békés karácsonyi ünnepeket kívánok neked, és szeretném, ha tudnád, hogy mindennél jobban szeretlek – és ez sose fog megváltozni! ❤️
+
+Végtelen szeretettel,
+A te kis Olivéred`;
+
+    // 3. HOSSZÚ ÉVFORDULÓS ÜZENET (Február 16.)
+    const anniversaryMessage = `Ide írhatod a hosszú évfordulós üzenetedet!
+
+Ez az üzenet csak február 16-án (és utána) fog megjelenni, hogy ne tudja előre elolvasni. A galériában is külön kártyaként lesz elérhető! ❤️`;
+
+    // 4. 150 NAPOS EMLÉKLISTA (Minden naphoz külön szerkeszthető szöveg, 278 kép + 49 videó pontosan elosztva)
+    const entries = [
+      { date: "December 26.", imgA: "1a.jpg", imgB: "1b.jpg", video: "1.mp4", text: "Szia Lici!\nNAGYON BOLDOG KARÁCSONYT KÍVÁNOK!!! ❤️\nNAGYON SZERETLEK!!! ❤️" },
+      { date: "December 27.", imgA: "2a.jpg", imgB: "2b.jpg", video: null, text: "Szia Lici! \nTudom még együtt vagyunk, de azért azt gondoltam ilyenkor is kapsz képeket! Legyen csodás napod (velem)!❤️" },
+      { date: "December 28.", imgA: "3a.jpg", imgB: "3b.jpg", video: null, text: "Szia babe! \nMég a családunkkal együtt ébredünk, deaz estét együtt töltjük amit előre is nagyon várok! \nLegyen csodaszép napod, este jól megpuszmákollak!!!!❤️" },
+      { date: "December 29.", imgA: "4a.jpg", imgB: "4b.jpg", video: "2.mp4", text: "Szia babóca! \nÚjabb közös reggel, ma mrá a nap valószínűleg tanulással telik, de legyen csodaszép napunk \nNAGYON SZERETLEK!!!❤️" },
+      { date: "December 30.", imgA: "5a.jpg", imgB: "5b.jpg", video: null, text: "Szia babszem! \nUtolsó nap az évben Magyarországon, utána indulás Szlovákiába! \nElőtte elképesztő sok sikert a vizsgádhoz, te vagy a legjobb!!! \nNAGYON SZERETLEK!!!❤️" },
+      { date: "December 31.", imgA: "6a.jpg", imgB: "6b.jpg", video: null, text: "Szia Licko! \nÚjabb év fog ma kezdődni, amit együtt indítunk, nehéz út volt, de minden percet megért!\n Élvezzük ki az utolsó napot, megérdemljük!! \nNAGYON SZERETLEK KIS CSILLAGOM!!!!!❤️" },
+      { date: "Január 1.", imgA: "7a.jpg", imgB: "7b.jpg", video: "3.mp4", text: "Szia Lici!!! \nNAGYON BOLDOG ÚJ ÉVET!!!!! \nKicsit standard de azt kívánom neked (és magunknak) hogy legyen csodás évünk együtt \nEleje lehet nehéz lesz, de semmi sem állít meg minket, és ezt az évet is együtt fogjuk befejzni ezt megígérhetem!! \nNAGYON SZERETLEK!!!❤️" },
+      { date: "Január 2.", imgA: "8a.jpg", imgB: "8b.jpg", video: null, text: "Szia babsz! \nUtolsó teljes napunk együtt, mindent meg fogok tenni, hogy a lehető legjobban érezzük magunkat, vigyázz magada hazafelé Szlovákiából (bár én vezetekk :))  \nOtthon milliószor megpuszmákollak!!! \nNAGYON SZERETLEK KIS CSILLAGOM❤️" },
+      { date: "Január 3.", imgA: "9a.jpg", imgB: "9b.jpg", video: null, text: "Szia kis csöppem! \nEz a nap is eljött, de ne ess kétésgbe, mert mindent meg fogok tenni hogy a lehető legjobban teljen! \nBármi is lesz ma, tudd hogy MINDIG NAGYON SZERETNI FOGLAK, de még ne menjünk ennyire előre, éljük át ezt az elképesztő napot!!!! \nMINDDENNÉL JOBBAN SZERETLEK!!!❤️" },
+      { date: "Január 4.", imgA: "10a.jpg", imgB: "10b.jpg", video: "4.mp4", text: "SZIA BABY! \nValószínűleg éppen egy repülőn ülök amikor ezt megnézed, és egy jó ideig nem látsz, de pont ezért készült ez az ajándék!!! \nElhozok neked egy kis darabot az életemből/életünkből, hogy a lehető legközelebb lehessünk egymáshoz!!! \nMINDEN A LEGNAGYOBB RENDBEN LESZ, ebben 100000% ig biztos vagyok, mert ha valami biztos, \n az az hogy IMÁDLAK, SZERETLEK, és SOHA nem lesz ennek vége!!! \nLegyen csodálatos napod, ha bármi van, én ott leszek neked, akár ma, akár bármikor a következő 5 hónapban! \nMINDENNÉL JOBBAN SZERETLEK❤️" },
+      { date: "Január 5.", imgA: "11a.jpg", imgB: "11b.jpg", video: null, text: "11. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 6.", imgA: "12a.jpg", imgB: "12b.jpg", video: null, text: "12. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 7.", imgA: "13a.jpg", imgB: "13b.jpg", video: "5.mp4", text: "13. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 8.", imgA: "14a.jpg", imgB: "14b.jpg", video: null, text: "14. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 9.", imgA: "15a.jpg", imgB: "15b.jpg", video: null, text: "15. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 10.", imgA: "16a.jpg", imgB: "16b.jpg", video: null, text: "16. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 11.", imgA: "17a.jpg", imgB: "17b.jpg", video: "6.mp4", text: "17. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 12.", imgA: "18a.jpg", imgB: "18b.jpg", video: null, text: "18. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 13.", imgA: "19a.jpg", imgB: "19b.jpg", video: null, text: "19. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 14.", imgA: "20a.jpg", imgB: "20b.jpg", video: "7.mp4", text: "20. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 15.", imgA: "21a.jpg", imgB: "21b.jpg", video: null, text: "21. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 16.", imgA: "22a.jpg", imgB: "22b.jpg", video: null, text: "22. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 17.", imgA: "23a.jpg", imgB: "23b.jpg", video: "8.mp4", text: "23. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 18.", imgA: "24a.jpg", imgB: "24b.jpg", video: null, text: "24. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 19.", imgA: "25a.jpg", imgB: "25b.jpg", video: null, text: "25. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 20.", imgA: "26a.jpg", imgB: "26b.jpg", video: "9.mp4", text: "26. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 21.", imgA: "27a.jpg", imgB: "27b.jpg", video: null, text: "27. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 22.", imgA: "28a.jpg", imgB: "28b.jpg", video: null, text: "28. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 23.", imgA: "29a.jpg", imgB: "29b.jpg", video: "10.mp4", text: "29. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 24.", imgA: "30a.jpg", imgB: "30b.jpg", video: null, text: "30. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 25.", imgA: "31a.jpg", imgB: "31b.jpg", video: null, text: "31. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 26.", imgA: "32a.jpg", imgB: "32b.jpg", video: "11.mp4", text: "32. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 27.", imgA: "33a.jpg", imgB: "33b.jpg", video: null, text: "33. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 28.", imgA: "34a.jpg", imgB: "34b.jpg", video: null, text: "34. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 29.", imgA: "35a.jpg", imgB: "35b.jpg", video: "12.mp4", text: "35. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 30.", imgA: "36a.jpg", imgB: "36b.jpg", video: null, text: "36. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Január 31.", imgA: "37a.jpg", imgB: "37b.jpg", video: null, text: "37. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 1.", imgA: "38a.jpg", imgB: "38b.jpg", video: "13.mp4", text: "38. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 2.", imgA: "39a.jpg", imgB: "39b.jpg", video: null, text: "39. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 3.", imgA: "40a.jpg", imgB: "40b.jpg", video: null, text: "40. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 4.", imgA: "41a.jpg", imgB: "41b.jpg", video: "14.mp4", text: "41. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 5.", imgA: "42a.jpg", imgB: "42b.jpg", video: null, text: "42. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 6.", imgA: "43a.jpg", imgB: "43b.jpg", video: null, text: "43. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 7.", imgA: "44a.jpg", imgB: "44b.jpg", video: "15.mp4", text: "44. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 8.", imgA: "45a.jpg", imgB: "45b.jpg", video: null, text: "45. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 9.", imgA: "46a.jpg", imgB: "46b.jpg", video: null, text: "46. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 10.", imgA: "47a.jpg", imgB: "47b.jpg", video: null, text: "47. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 11.", imgA: "48a.jpg", imgB: "48b.jpg", video: "16.mp4", text: "48. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 12.", imgA: "49a.jpg", imgB: "49b.jpg", video: null, text: "49. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 13.", imgA: "50a.jpg", imgB: "50b.jpg", video: null, text: "50. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 14.", imgA: "51a.jpg", imgB: "51b.jpg", video: "17.mp4", text: "51. nap – Boldog Valentin-napot! Ide írd az üzenetedet! 🎬❤️" },
+      { date: "Február 15.", imgA: "52a.jpg", imgB: "52b.jpg", video: null, text: "52. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 16.", imgA: "53a.jpg", imgB: "53b.jpg", video: "18.mp4", text: "53. nap – Boldog évfordulót! Ide írd az üzenetedet! 🎶🎬❤️" },
+      { date: "Február 17.", imgA: "54a.jpg", imgB: "54b.jpg", video: "19.mp4", text: "54. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 18.", imgA: "55a.jpg", imgB: "55b.jpg", video: null, text: "55. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 19.", imgA: "56a.jpg", imgB: "56b.jpg", video: null, text: "56. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 20.", imgA: "57a.jpg", imgB: "57b.jpg", video: "20.mp4", text: "57. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 21.", imgA: "58a.jpg", imgB: "58b.jpg", video: null, text: "58. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 22.", imgA: "59a.jpg", imgB: "59b.jpg", video: null, text: "59. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 23.", imgA: "60a.jpg", imgB: "60b.jpg", video: "21.mp4", text: "60. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 24.", imgA: "61a.jpg", imgB: "61b.jpg", video: null, text: "61. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 25.", imgA: "62a.jpg", imgB: "62b.jpg", video: null, text: "62. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 26.", imgA: "63a.jpg", imgB: "63b.jpg", video: "22.mp4", text: "63. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 27.", imgA: "64a.jpg", imgB: "64b.jpg", video: null, text: "64. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Február 28.", imgA: "65a.jpg", imgB: "65b.jpg", video: null, text: "65. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 1.", imgA: "66a.jpg", imgB: "66b.jpg", video: "23.mp4", text: "66. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 2.", imgA: "67a.jpg", imgB: "67b.jpg", video: null, text: "67. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 3.", imgA: "68a.jpg", imgB: "68b.jpg", video: null, text: "68. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 4.", imgA: "69a.jpg", imgB: "69b.jpg", video: "24.mp4", text: "69. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 5.", imgA: "70a.jpg", imgB: "70b.jpg", video: null, text: "70. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 6.", imgA: "71a.jpg", imgB: "71b.jpg", video: null, text: "71. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 7.", imgA: "72a.jpg", imgB: "72b.jpg", video: "25.mp4", text: "72. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 8.", imgA: "73a.jpg", imgB: "73b.jpg", video: null, text: "73. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 9.", imgA: "74a.jpg", imgB: "74b.jpg", video: null, text: "74. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 10.", imgA: "75a.jpg", imgB: "75b.jpg", video: null, text: "75. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 11.", imgA: "76a.jpg", imgB: "76b.jpg", video: "26.mp4", text: "76. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 12.", imgA: "77a.jpg", imgB: "77b.jpg", video: null, text: "77. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 13.", imgA: "78a.jpg", imgB: "78b.jpg", video: null, text: "78. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 14.", imgA: "79a.jpg", imgB: "79b.jpg", video: "27.mp4", text: "79. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 15.", imgA: "80a.jpg", imgB: "80b.jpg", video: null, text: "80. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 16.", imgA: "81a.jpg", imgB: "81b.jpg", video: null, text: "81. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 17.", imgA: "82a.jpg", imgB: "82b.jpg", video: "28.mp4", text: "82. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 18.", imgA: "83a.jpg", imgB: "83b.jpg", video: null, text: "83. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 19.", imgA: "84a.jpg", imgB: "84b.jpg", video: null, text: "84. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 20.", imgA: "85a.jpg", imgB: "85b.jpg", video: "29.mp4", text: "85. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 21.", imgA: "86a.jpg", imgB: "86b.jpg", video: null, text: "86. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 22.", imgA: "87a.jpg", imgB: "87b.jpg", video: null, text: "87. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 23.", imgA: "88a.jpg", imgB: "88b.jpg", video: "30.mp4", text: "88. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 24.", imgA: "89a.jpg", imgB: "89b.jpg", video: null, text: "89. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 25.", imgA: "90a.jpg", imgB: "90b.jpg", video: null, text: "90. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 26.", imgA: "91a.jpg", imgB: "91b.jpg", video: "31.mp4", text: "91. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 27.", imgA: "92a.jpg", imgB: "92b.jpg", video: null, text: "92. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 28.", imgA: "93a.jpg", imgB: "93b.jpg", video: null, text: "93. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 29.", imgA: "94a.jpg", imgB: "94b.jpg", video: "32.mp4", text: "94. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 30.", imgA: "95a.jpg", imgB: "95b.jpg", video: null, text: "95. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Március 31.", imgA: "96a.jpg", imgB: "96b.jpg", video: null, text: "96. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 1.", imgA: "97a.jpg", imgB: "97b.jpg", video: "33.mp4", text: "97. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 2.", imgA: "98a.jpg", imgB: "98b.jpg", video: null, text: "98. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 3.", imgA: "99a.jpg", imgB: "99b.jpg", video: null, text: "99. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 4.", imgA: "100a.jpg", imgB: "100b.jpg", video: "34.mp4", text: "100. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 5.", imgA: "101a.jpg", imgB: "101b.jpg", video: null, text: "101. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 6.", imgA: "102a.jpg", imgB: "102b.jpg", video: null, text: "102. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 7.", imgA: "103a.jpg", imgB: "103b.jpg", video: "35.mp4", text: "103. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 8.", imgA: "104a.jpg", imgB: "104b.jpg", video: null, text: "104. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 9.", imgA: "105a.jpg", imgB: "105b.jpg", video: null, text: "105. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 10.", imgA: "106a.jpg", imgB: "106b.jpg", video: null, text: "106. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 11.", imgA: "107a.jpg", imgB: "107b.jpg", video: "36.mp4", text: "107. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 12.", imgA: "108a.jpg", imgB: "108b.jpg", video: null, text: "108. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 13.", imgA: "109a.jpg", imgB: "109b.jpg", video: null, text: "109. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 14.", imgA: "110a.jpg", imgB: "110b.jpg", video: "37.mp4", text: "110. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 15.", imgA: "111a.jpg", imgB: "111b.jpg", video: null, text: "111. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 16.", imgA: "112a.jpg", imgB: "112b.jpg", video: null, text: "112. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 17.", imgA: "113a.jpg", imgB: "113b.jpg", video: "38.mp4", text: "113. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 18.", imgA: "114a.jpg", imgB: "114b.jpg", video: null, text: "114. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 19.", imgA: "115a.jpg", imgB: "115b.jpg", video: null, text: "115. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 20.", imgA: "116a.jpg", imgB: "116b.jpg", video: "39.mp4", text: "116. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 21.", imgA: "117a.jpg", imgB: "117b.jpg", video: null, text: "117. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 22.", imgA: "118a.jpg", imgB: "118b.jpg", video: null, text: "118. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 23.", imgA: "119a.jpg", imgB: "119b.jpg", video: "40.mp4", text: "119. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 24.", imgA: "120a.jpg", imgB: "120b.jpg", video: null, text: "120. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 25.", imgA: "121a.jpg", imgB: "121b.jpg", video: null, text: "121. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 26.", imgA: "122a.jpg", imgB: "122b.jpg", video: "41.mp4", text: "122. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 27.", imgA: "123a.jpg", imgB: "123b.jpg", video: null, text: "123. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 28.", imgA: "124a.jpg", imgB: "124b.jpg", video: null, text: "124. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 29.", imgA: "125a.jpg", imgB: "125b.jpg", video: "42.mp4", text: "125. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Április 30.", imgA: "126a.jpg", imgB: "126b.jpg", video: null, text: "126. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 1.", imgA: "127a.jpg", imgB: "127b.jpg", video: null, text: "127. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 2.", imgA: "128a.jpg", imgB: "128b.jpg", video: "43.mp4", text: "128. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 3.", imgA: "129a.jpg", imgB: "129b.jpg", video: null, text: "129. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 4.", imgA: "130a.jpg", imgB: "130b.jpg", video: null, text: "130. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 5.", imgA: "131a.jpg", imgB: "131b.jpg", video: "44.mp4", text: "131. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 6.", imgA: "132a.jpg", imgB: "132b.jpg", video: null, text: "132. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 7.", imgA: "133a.jpg", imgB: "133b.jpg", video: null, text: "133. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 8.", imgA: "134a.jpg", imgB: "134b.jpg", video: "45.mp4", text: "134. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 9.", imgA: "135a.jpg", imgB: "135b.jpg", video: null, text: "135. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 10.", imgA: "136a.jpg", imgB: "136b.jpg", video: null, text: "136. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 11.", imgA: "137a.jpg", imgB: "137b.jpg", video: null, text: "137. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 12.", imgA: "138a.jpg", imgB: "138b.jpg", video: "46.mp4", text: "138. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 13.", imgA: "139a.jpg", imgB: "139b.jpg", video: null, text: "139. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 14.", imgA: "140a.jpg", imgB: "140b.jpg", video: null, text: "140. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 15.", imgA: "141a.jpg", imgB: "141b.jpg", video: "47.mp4", text: "141. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 16.", imgA: "142a.jpg", imgB: "142b.jpg", video: null, text: "142. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 17.", imgA: "143a.jpg", imgB: "143b.jpg", video: null, text: "143. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 18.", imgA: "144a.jpg", imgB: "144b.jpg", video: "48.mp4", text: "144. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 19.", imgA: "145a.jpg", imgB: "145b.jpg", video: null, text: "145. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 20.", imgA: "146a.jpg", imgB: "146b.jpg", video: null, text: "146. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 21.", imgA: "147a.jpg", imgB: "147b.jpg", video: "49.mp4", text: "147. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 22.", imgA: "148a.jpg", imgB: "148b.jpg", video: null, text: "148. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 23.", imgA: "149a.jpg", imgB: "149b.jpg", video: null, text: "149. nap – Ide írd az üzenetedet! ❤️" },
+      { date: "Május 24.", imgA: "150a.jpg", imgB: "150b.jpg", video: null, text: "150. nap – Ide írd az üzenetedet! ❤️" }
+    ];
+
+    document.getElementById("christmasText").textContent = christmasMessage;
+    document.getElementById("anniversaryText").textContent = anniversaryMessage;
+
+    // Éjszakai mód kapcsoló
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+      themeToggle.textContent = "☀️ Nappali mód";
+    }
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      themeToggle.textContent = isDark ? "☀️ Nappali mód" : "🌙 Éjszakai mód";
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    });
+
+    // Napi feloldás számítása
+    const startDate = new Date(startDateStr + "T00:00:00");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const diffDays = Math.floor((today - startDate) / (1000 * 60 * 60 * 24));
+    const unlockedCount = Math.min(Math.max(diffDays + 1, 1), entries.length);
+    const unlockedEntries = entries.slice(0, unlockedCount);
+
+    // Szívecske-eső (1 percig folyamatosan hullik: dec. 26., febr. 14.)
+    let heartInterval = null;
+    function launchHearts(durationMs = 60000) {
+      if (heartInterval) return;
+      const hearts = ["❤️", "💖", "💕", "💗", "💌"];
+      const endTime = Date.now() + durationMs;
+
+      heartInterval = setInterval(() => {
+        if (Date.now() > endTime) {
+          clearInterval(heartInterval);
+          heartInterval = null;
+          return;
+        }
+        for (let i = 0; i < 2; i++) {
+          const drop = document.createElement("div");
+          drop.className = "heart-drop";
+          drop.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+          drop.style.left = Math.random() * 100 + "vw";
+          drop.style.animationDuration = (3 + Math.random() * 2.5) + "s";
+          document.body.appendChild(drop);
+          setTimeout(() => drop.remove(), 5800);
+        }
+      }, 250);
+    }
+
+    // Konfetti-eső (1 percig folyamatosan hullik: vasárnapokon és újévre)
+    let confettiInterval = null;
+    function launchConfetti(durationMs = 60000) {
+      if (confettiInterval) return;
+      const colors = ["#ec4899", "#f43f5e", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#fde047"];
+      const endTime = Date.now() + durationMs;
+
+      confettiInterval = setInterval(() => {
+        if (Date.now() > endTime) {
+          clearInterval(confettiInterval);
+          confettiInterval = null;
+          return;
+        }
+        for (let i = 0; i < 3; i++) {
+          const drop = document.createElement("div");
+          drop.className = "confetti-drop";
+          drop.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          drop.style.left = Math.random() * 100 + "vw";
+          drop.style.width = (7 + Math.random() * 6) + "px";
+          drop.style.height = (10 + Math.random() * 10) + "px";
+          drop.style.animationDuration = (3 + Math.random() * 2.5) + "s";
+          document.body.appendChild(drop);
+          setTimeout(() => drop.remove(), 5800);
+        }
+      }, 150);
+    }
+
+    function isSundayInRange(dateObj) {
+      const sundayStart = new Date("2027-01-03T00:00:00");
+      const sundayEnd = new Date("2027-05-30T23:59:59");
+      return dateObj.getDay() === 0 && dateObj >= sundayStart && dateObj <= sundayEnd;
+    }
+
+    function isNewYear(dateObj) {
+      return (dateObj.getMonth() === 11 && dateObj.getDate() === 31) ||
+             (dateObj.getMonth() === 0 && dateObj.getDate() === 1);
+    }
+
+    function isHeartDay(dateObj) {
+      const m = dateObj.getMonth();
+      const d = dateObj.getDate();
+      return (m === 11 && d === 26) || // December 26.
+             (m === 1 && d === 14) ||  // Február 14.
+             (m === 1 && d === 16);    // Február 16.
+    }
+
+    function isAnniversary(dateObj) {
+      return dateObj.getMonth() === 1 && dateObj.getDate() === 16;
+    }
+
+    // Folyamatos évfordulós szívecske-eső (Február 16.)
+    let heartRainInterval = null;
+    function startContinuousHearts() {
+      if (heartRainInterval) return;
+      const hearts = ["❤️", "💖", "💕", "💗", "💌"];
+      heartRainInterval = setInterval(() => {
+        const drop = document.createElement("div");
+        drop.className = "heart-drop";
+        drop.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        drop.style.left = Math.random() * 100 + "vw";
+        drop.style.animationDuration = (2.8 + Math.random() * 2.2) + "s";
+        document.body.appendChild(drop);
+        setTimeout(() => drop.remove(), 5200);
+      }, 220);
+    }
+
+    function stopContinuousHearts() {
+      if (heartRainInterval) {
+        clearInterval(heartRainInterval);
+        heartRainInterval = null;
+      }
+    }
+
+    const christmasCard = document.getElementById("christmasCard");
+    const anniversaryCard = document.getElementById("anniversaryCard");
+    const mainCard = document.getElementById("mainCard");
+    const envelopeBox = document.getElementById("envelopeBox");
+    const memoryContent = document.getElementById("memoryContent");
+    const mediaStack = document.getElementById("mediaStack");
+    const sundayBanner = document.getElementById("sundayBanner");
+    const anniversaryBanner = document.getElementById("anniversaryBanner");
+
+    const anniversaryUnlockDate = new Date("2027-02-16T00:00:00");
+    const isAnniversaryUnlocked = today >= anniversaryUnlockDate;
+
+    let currentIndex = unlockedEntries.length - 1;
+    let isEnvelopeOpen = false;
+    let activeSpecial = null;
+
+    if (today.getMonth() === 11 && today.getDate() === 26) {
+      activeSpecial = "christmas";
+    } else if (isAnniversary(today)) {
+      activeSpecial = "anniversary";
+    }
+
+    function pauseAllVideos() {
+      mediaStack.querySelectorAll("video").forEach(v => v.pause());
+    }
+
+    function showSpecialView(type) {
+      activeSpecial = type;
+      pauseAllVideos();
+      mainCard.style.display = "none";
+      christmasCard.classList.toggle("open", type === "christmas");
+      anniversaryCard.classList.toggle("open", type === "anniversary");
+      renderGallery();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function hideSpecialViews() {
+      activeSpecial = null;
+      christmasCard.classList.remove("open");
+      anniversaryCard.classList.remove("open");
+      mainCard.style.display = "block";
+      renderEntry();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("continueFromChristmas").addEventListener("click", () => {
+      hideSpecialViews();
+      if (isHeartDay(today)) {
+        launchHearts(60000);
+      }
+    });
+
+    document.getElementById("continueFromAnniversary").addEventListener("click", () => {
+      hideSpecialViews();
+      if (isAnniversary(today)) {
+        anniversaryBanner.classList.add("show");
+        startContinuousHearts();
+      }
+    });
+
+    document.getElementById("sundayClose").addEventListener("click", () => {
+      sundayBanner.classList.remove("show");
+    });
+
+    document.getElementById("anniversaryClose").addEventListener("click", () => {
+      stopContinuousHearts();
+      anniversaryBanner.classList.remove("show");
+    });
+
+    envelopeBox.addEventListener("click", () => {
+      isEnvelopeOpen = true;
+      envelopeBox.style.display = "none";
+      memoryContent.classList.add("open");
+
+      if (isAnniversary(today)) {
+        anniversaryBanner.classList.add("show");
+        startContinuousHearts();
+      } else if (isHeartDay(today)) {
+        launchHearts(60000);
+      }
+
+      if (isNewYear(today)) {
+        launchConfetti(60000);
+      } else if (isSundayInRange(today)) {
+        launchConfetti(60000);
+        sundayBanner.classList.add("show");
+      }
+    });
+
+    function renderMediaStack(item) {
+      pauseAllVideos();
+      mediaStack.innerHTML = "";
+
+      // Első kép (mindig van)
+      const imgA = document.createElement("img");
+      imgA.className = "media-item";
+      imgA.src = item.imgA;
+      imgA.alt = `${item.date} - 1. kép`;
+      mediaStack.appendChild(imgA);
+
+      // Második kép (csak akkor látszik, ha létezik a fájl — a 22 egyképes napon automatikusan eltűnik!)
+      const imgB = document.createElement("img");
+      imgB.className = "media-item";
+      imgB.src = item.imgB;
+      imgB.alt = `${item.date} - 2. kép`;
+      imgB.onerror = () => imgB.remove();
+      mediaStack.appendChild(imgB);
+
+      // Opcionális videó (49 napon, köztük Valentin-napon és Évfordulón)
+      if (item.video) {
+        const vid = document.createElement("video");
+        vid.className = "media-item";
+        vid.src = item.video;
+        vid.controls = true;
+        vid.playsInline = true;
+        vid.setAttribute("playsinline", "");
+        vid.preload = "metadata";
+        mediaStack.appendChild(vid);
+      }
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("galleryGrid");
+      grid.innerHTML = "";
+
+      const xmasCard = document.createElement("div");
+      xmasCard.className = "thumb-card" + (activeSpecial === "christmas" ? " active" : "");
+      xmasCard.innerHTML = `<div class="thumb-christmas">🎄</div><span>Karácsonyi üzenet</span>`;
+      xmasCard.addEventListener("click", () => showSpecialView("christmas"));
+      grid.appendChild(xmasCard);
+
+      if (isAnniversaryUnlocked) {
+        const annivCard = document.createElement("div");
+        annivCard.className = "thumb-card" + (activeSpecial === "anniversary" ? " active" : "");
+        annivCard.innerHTML = `<div class="thumb-christmas">💍</div><span>Évfordulós üzenet</span>`;
+        annivCard.addEventListener("click", () => showSpecialView("anniversary"));
+        grid.appendChild(annivCard);
+      }
+
+      unlockedEntries.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = "thumb-card" + (!activeSpecial && index === currentIndex ? " active" : "");
+        card.innerHTML = `
+          ${item.video ? '<div class="thumb-video-badge">🎬</div>' : ''}
+          <img src="${item.imgA}" alt="${item.date}" />
+          <span>${item.date}</span>
+        `;
+        card.addEventListener("click", () => {
+          currentIndex = index;
+          isEnvelopeOpen = true;
+          hideSpecialViews();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderEntry() {
+      const item = unlockedEntries[currentIndex];
+      const year = item.date.startsWith("December") ? "2026." : "2027.";
+      document.getElementById("dateLabel").textContent = `${year} ${item.date}`;
+      document.getElementById("message").textContent = item.text;
+      document.getElementById("prevBtn").disabled = currentIndex === 0;
+      document.getElementById("nextBtn").disabled = currentIndex === unlockedEntries.length - 1;
+
+      renderMediaStack(item);
+
+      if (!isEnvelopeOpen) {
+        envelopeBox.style.display = "block";
+        memoryContent.classList.remove("open");
+      } else {
+        envelopeBox.style.display = "none";
+        memoryContent.classList.add("open");
+      }
+
+      renderGallery();
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        isEnvelopeOpen = true;
+        renderEntry();
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentIndex < unlockedEntries.length - 1) {
+        currentIndex++;
+        isEnvelopeOpen = true;
+        renderEntry();
+      }
+    });
+
+    if (activeSpecial) {
+      showSpecialView(activeSpecial);
+    } else {
+      renderEntry();
+    }
+  </script>
+</body>
+</html>
